@@ -82,3 +82,53 @@ class TestObterLivro:
         caso = ObterLivro(repo)
         with pytest.raises(LivroNaoEncontrado):
             caso.executar(999)
+
+
+from core.use_cases.atualizar_livro import AtualizarLivro
+
+
+class TestAtualizarLivro:
+    def test_atualiza_campos_de_livro_existente(self, repo):
+        cadastrar = CadastrarLivro(repo)
+        criado = cadastrar.executar(
+            titulo="Antigo", autor="X", genero="G", preco=10.0, ano=2000
+        )
+
+        caso = AtualizarLivro(repo)
+        atualizado = caso.executar(
+            livro_id=criado.id,
+            titulo="Novo Título",
+            autor="Y",
+            genero="H",
+            preco=20.0,
+            ano=2010,
+        )
+
+        assert atualizado.id == criado.id
+        assert atualizado.titulo == "Novo Título"
+        assert atualizado.autor == "Y"
+        assert atualizado.preco == 20.0
+
+        recarregado = ObterLivro(repo).executar(criado.id)
+        assert recarregado.titulo == "Novo Título"
+
+    def test_lanca_se_livro_nao_existe(self, repo):
+        caso = AtualizarLivro(repo)
+        with pytest.raises(LivroNaoEncontrado):
+            caso.executar(
+                livro_id=999, titulo="X", autor="Y", genero="G",
+                preco=1.0, ano=2000,
+            )
+
+    def test_propaga_validacao_da_entity(self, repo):
+        cadastrar = CadastrarLivro(repo)
+        criado = cadastrar.executar(
+            titulo="A", autor="X", genero="G", preco=1.0, ano=2000
+        )
+
+        caso = AtualizarLivro(repo)
+        with pytest.raises(LivroInvalido):
+            caso.executar(
+                livro_id=criado.id, titulo="A", autor="X",
+                genero="G", preco=-5.0, ano=2000,
+            )
