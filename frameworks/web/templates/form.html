@@ -1,4 +1,94 @@
-<!doctype html>
-<title>Form</title>
-{% if erro %}<p>Erro: {{ erro }}</p>{% endif %}
-<form method="post"></form>
+{% extends "base.html" %}
+{% block titulo %}{{ 'Editar' if livro else 'Novo' }} livro{% endblock %}
+
+{% block conteudo %}
+<div class="max-w-lg mx-auto">
+  <a href="{{ url_for('livros.index') }}"
+     class="text-sm text-indigo-600 dark:text-indigo-400 hover:underline mb-4 inline-block">
+    ← Voltar
+  </a>
+
+  <div class="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200
+              dark:border-zinc-800 shadow-sm p-6">
+    <h1 class="text-2xl font-bold mb-1">
+      {{ 'Editar livro' if livro else 'Novo livro' }}
+    </h1>
+    <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-6">
+      {{ 'Atualize os dados abaixo.' if livro else 'Preencha os dados do livro.' }}
+    </p>
+
+    {% if erro %}
+      <div class="mb-4 p-3 rounded-lg bg-rose-50 dark:bg-rose-900/30
+                  border border-rose-200 dark:border-rose-800
+                  text-sm text-rose-800 dark:text-rose-300">
+        ⚠️ {{ erro }}
+      </div>
+    {% endif %}
+
+    <form method="post"
+          action="{{ url_for('livros.atualizar', livro_id=livro.id) if livro else url_for('livros.criar') }}"
+          class="space-y-4">
+
+      <div>
+        <label class="block text-sm font-medium mb-1">Título</label>
+        <input type="text" name="titulo" required
+               value="{{ livro.titulo if livro else '' }}"
+               class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700
+                      bg-white dark:bg-zinc-950
+                      focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1">Autor</label>
+        <input type="text" name="autor" required
+               value="{{ livro.autor if livro else '' }}"
+               class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700
+                      bg-white dark:bg-zinc-950
+                      focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1">Gênero</label>
+        <input type="text" name="genero" required
+               value="{{ livro.genero if livro else '' }}"
+               placeholder="Ex.: Romance, Fantasia, Ficção..."
+               class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700
+                      bg-white dark:bg-zinc-950
+                      focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Preço (R$)</label>
+          <input type="number" name="preco" step="0.01" min="0" required
+                 value="{{ '%.2f'|format(livro.preco) if livro else '' }}"
+                 class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700
+                        bg-white dark:bg-zinc-950
+                        focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Ano</label>
+          <input type="number" name="ano" min="1000" max="2100" required
+                 value="{{ livro.ano if livro else '' }}"
+                 class="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700
+                        bg-white dark:bg-zinc-950
+                        focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-4">
+        <a href="{{ url_for('livros.index') }}"
+           class="px-4 py-2 rounded-lg text-sm font-medium
+                  hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+          Cancelar
+        </a>
+        <button type="submit"
+                class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700
+                       text-white text-sm font-medium shadow-sm transition-colors">
+          {{ 'Salvar alterações' if livro else 'Cadastrar livro' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
