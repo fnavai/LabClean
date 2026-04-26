@@ -132,3 +132,24 @@ class TestAtualizarLivro:
                 livro_id=criado.id, titulo="A", autor="X",
                 genero="G", preco=-5.0, ano=2000,
             )
+
+
+from core.use_cases.deletar_livro import DeletarLivro
+
+
+class TestDeletarLivro:
+    def test_deleta_livro_existente(self, repo):
+        cadastrar = CadastrarLivro(repo)
+        criado = cadastrar.executar(
+            titulo="A", autor="X", genero="G", preco=1.0, ano=2000
+        )
+
+        caso = DeletarLivro(repo)
+        caso.executar(criado.id)
+
+        assert repo.listar() == []
+
+    def test_lanca_se_livro_nao_existe(self, repo):
+        caso = DeletarLivro(repo)
+        with pytest.raises(LivroNaoEncontrado):
+            caso.executar(999)
