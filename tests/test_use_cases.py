@@ -153,3 +153,63 @@ class TestDeletarLivro:
         caso = DeletarLivro(repo)
         with pytest.raises(LivroNaoEncontrado):
             caso.executar(999)
+
+
+from core.use_cases.filtrar_livros import FiltrarLivros
+
+
+@pytest.fixture
+def repo_com_livros(repo):
+    cadastrar = CadastrarLivro(repo)
+    cadastrar.executar(
+        titulo="Dom Casmurro", autor="Machado de Assis",
+        genero="Romance", preco=39.90, ano=1899,
+    )
+    cadastrar.executar(
+        titulo="O Hobbit", autor="J.R.R. Tolkien",
+        genero="Fantasia", preco=49.90, ano=1937,
+    )
+    cadastrar.executar(
+        titulo="O Senhor dos Anéis", autor="J.R.R. Tolkien",
+        genero="Fantasia", preco=89.90, ano=1954,
+    )
+    return repo
+
+
+class TestFiltrarLivros:
+    def test_sem_criterios_retorna_todos(self, repo_com_livros):
+        caso = FiltrarLivros(repo_com_livros)
+        livros = caso.executar()
+        assert len(livros) == 3
+
+    def test_filtra_por_titulo_partial_case_insensitive(self, repo_com_livros):
+        caso = FiltrarLivros(repo_com_livros)
+        livros = caso.executar(titulo="hobbit")
+        assert len(livros) == 1
+        assert livros[0].titulo == "O Hobbit"
+
+    def test_filtra_por_autor(self, repo_com_livros):
+        caso = FiltrarLivros(repo_com_livros)
+        livros = caso.executar(autor="tolkien")
+        assert len(livros) == 2
+
+    def test_filtra_por_genero(self, repo_com_livros):
+        caso = FiltrarLivros(repo_com_livros)
+        livros = caso.executar(genero="Fantasia")
+        assert len(livros) == 2
+
+    def test_combina_filtros_AND(self, repo_com_livros):
+        caso = FiltrarLivros(repo_com_livros)
+        livros = caso.executar(autor="tolkien", titulo="hobbit")
+        assert len(livros) == 1
+        assert livros[0].titulo == "O Hobbit"
+
+    def test_filtros_vazios_sao_ignorados(self, repo_com_livros):
+        caso = FiltrarLivros(repo_com_livros)
+        livros = caso.executar(titulo="", autor="  ", genero=None)
+        assert len(livros) == 3
+
+    def test_retorna_vazio_se_nada_corresponde(self, repo_com_livros):
+        caso = FiltrarLivros(repo_com_livros)
+        livros = caso.executar(titulo="inexistente")
+        assert livros == []
