@@ -1,1 +1,20 @@
-{% for l in livros %}<div>{{ l.titulo }}</div>{% endfor %}
+{% if livros and livros|length > 0 %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {% for livro in livros %}
+      {% include "partials/card_livro.html" %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-16 px-4">
+    <div class="text-6xl mb-3">📭</div>
+    <h2 class="text-lg font-semibold mb-1">Nenhum livro encontrado</h2>
+    <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
+      Tente ajustar os filtros ou cadastre o primeiro livro.
+    </p>
+    <a href="{{ url_for('livros.form_novo') }}"
+       class="inline-flex items-center gap-2 px-4 py-2 rounded-lg
+              bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">
+      + Novo livro
+    </a>
+  </div>
+{% endif %}

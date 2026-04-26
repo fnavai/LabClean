@@ -1,0 +1,51 @@
+<article class="group bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200
+                dark:border-zinc-800 overflow-hidden shadow-sm hover:shadow-xl
+                hover:-translate-y-0.5 transition-all duration-200 flex flex-col">
+  <!-- Capa -->
+  <div class="{{ livro.cor_capa }} aspect-[4/3] flex items-center justify-center">
+    <span class="text-7xl font-serif font-bold text-white drop-shadow-md select-none">
+      {{ livro.inicial }}
+    </span>
+  </div>
+
+  <!-- Corpo -->
+  <div class="p-4 flex-1 flex flex-col gap-2">
+    <h3 class="font-semibold text-base leading-tight line-clamp-2">
+      {{ livro.titulo }}
+    </h3>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ livro.autor }}</p>
+
+    <div class="flex items-center justify-between mt-auto pt-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs
+                     bg-indigo-100 text-indigo-700
+                     dark:bg-indigo-900/40 dark:text-indigo-300 font-medium">
+          {{ livro.genero }}
+        </span>
+        <span class="text-xs text-zinc-500">{{ livro.ano }}</span>
+      </div>
+      <span class="font-semibold text-sm">{{ livro.preco_brl }}</span>
+    </div>
+  </div>
+
+  <!-- Ações -->
+  <div class="border-t border-zinc-200 dark:border-zinc-800 px-4 py-2
+              flex items-center justify-end gap-1 bg-zinc-50 dark:bg-zinc-900/50">
+    <a href="{{ url_for('livros.form_editar', livro_id=livro.id) }}"
+       class="p-2 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-800
+              text-zinc-600 dark:text-zinc-400 transition-colors"
+       title="Editar">
+      ✏️
+    </a>
+    <button hx-post="{{ url_for('livros.deletar', livro_id=livro.id) }}"
+            hx-confirm="Excluir '{{ livro.titulo }}'? Essa ação não pode ser desfeita."
+            hx-target="#grid-container"
+            hx-swap="innerHTML"
+            class="p-2 rounded-md hover:bg-rose-100 dark:hover:bg-rose-900/30
+                   text-zinc-600 dark:text-zinc-400 hover:text-rose-600
+                   dark:hover:text-rose-400 transition-colors"
+            title="Excluir">
+      🗑️
+    </button>
+  </div>
+</article>
